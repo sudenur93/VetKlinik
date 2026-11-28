@@ -2,11 +2,11 @@
 
 # VetKlinik – Veteriner Kliniği Randevu ve Hasta Takip Sistemi
 
-|                | Öğrenci 1       | Öğrenci 2        |
-| -------------- | --------------- | ---------------- |
-| **Öğrenci No** | B241200068      | B241200061       |
-| **Ad Soyad**   | Sude Nur Yurt   | İbrahim Can Güle |
-| **Ders Grubu** | <Ders grubunuz> | <Ders grubunuz>  |
+|                | Öğrenci 1       | Öğrenci 2         |
+| -------------- | --------------- | ----------------- |
+| **Öğrenci No** | B241200068      | B241200061        |
+| **Ad Soyad**   | Sude Nur Yurt   | İbrahim Can Gülec |
+| **Ders Grubu** | <Ders grubunuz> | <Ders grubunuz>   |
 
 **GitHub:** <https://github.com/sudenur93/VetKlinik>
 
