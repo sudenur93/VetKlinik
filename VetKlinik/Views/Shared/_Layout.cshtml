@@ -27,31 +27,30 @@
                                 Sayfa</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Ana
-                                    Sayfa</a>
-                                    asp-action="Gizlilik">Gizlilik</a>
-                                </li>
-                            </ul>
-                            <partial name="_LoginPartial" />
-                        </div>
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Home"
+                                   asp-action="Privacy">Gizlilik</a>
+                            </li>
+                        </ul>
+                        <partial name="_LoginPartial" />
                     </div>
-                </nav>
-            </header>
-            <div class="container">
-                <main role="main" class="pb-3">
-                    @RenderBody()
-                </main>
-            </div>
-
-            <footer class="border-top footer text-muted">
-                <div class="container">
-                    &copy; 2026 - VetKlinik - <a asp-area="" asp-controller="Ana Sayfa" asp-action="Privacy">Privacy</a>
                 </div>
-            </footer>
-            <script src="~/lib/jquery/dist/jquery.min.js"></script>
-            <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-            <script src="~/js/site.js" asp-append-version="true"></script>
-            @await RenderSectionAsync("Scripts", required: false)
-        </body>
+            </nav>
+        </header>
+        <div class="container">
+            <main role="main" class="pb-3">
+                @RenderBody()
+            </main>
+        </div>
 
-    </html>
+        <footer class="border-top footer text-muted">
+            <div class="container">
+                &copy; 2026 - VetKlinik - <a asp-area="" asp-controller="Ana Sayfa" asp-action="Privacy">Privacy</a>
+            </div>
+        </footer>
+        <script src="~/lib/jquery/dist/jquery.min.js"></script>
+        <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="~/js/site.js" asp-append-version="true"></script>
+        @await RenderSectionAsync("Scripts", required: false)
+    </body>
+
+</html>
