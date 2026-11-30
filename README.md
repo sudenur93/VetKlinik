@@ -68,8 +68,101 @@ Varsayılan yönetici hesabı: `<ogrencinumarasi>@sakarya.edu.tr` / Şifre: `sau
 
 ### Veritabanı Modeli (ER Diyagramı)
 
+Veritabanı, Entity Framework Core Code First yaklaşımıyla C# model sınıflarından üretilmiştir. Kullanıcı ve rol tabloları ASP.NET Core Identity'den gelir.
+
+```mermaid
+erDiagram
+    AspNetUsers ||--o{ EvcilHayvan : "sahibidir"
+    AspNetUsers |o--o| Veteriner : "giriş hesabı"
+    EvcilHayvan ||--o{ AsiKaydi : "aşılanır"
+    EvcilHayvan ||--o{ Randevu : "randevu alır"
+    Veteriner ||--o{ Randevu : "karşılar"
+    Hizmet ||--o{ Randevu : "içerir"
+    Veteriner ||--o{ VeterinerMusaitlik : "çalışma saatleri"
+    Veteriner }o--o{ Hizmet : "verir"
+
+    AspNetUsers {
+        string Id PK
+        string Email
+        string PasswordHash
+    }
+    EvcilHayvan {
+        int Id PK
+        string Ad
+        string Tur
+        string Irk "boş olabilir"
+        date DogumTarihi
+        decimal Kilo
+        string FotografYolu "boş olabilir"
+        string SahipId FK
+    }
+    AsiKaydi {
+        int Id PK
+        string AsiAdi
+        date YapildigiTarih
+        date SonrakiDozTarihi "boş olabilir"
+        int EvcilHayvanId FK
+    }
+    Hizmet {
+        int Id PK
+        string Ad
+        string Aciklama "boş olabilir"
+        int SureDakika
+        decimal Ucret
+    }
+    Veteriner {
+        int Id PK
+        string AdSoyad
+        string UzmanlikAlani
+        string Telefon "boş olabilir"
+        string KullaniciId FK "boş olabilir"
+    }
+    VeterinerMusaitlik {
+        int Id PK
+        int Gun "0=Pazar ... 6=Cumartesi"
+        time Baslangic
+        time Bitis
+        int VeterinerId FK
+    }
+    Randevu {
+        int Id PK
+        int EvcilHayvanId FK
+        int VeterinerId FK
+        int HizmetId FK
+        datetime Baslangic
+        datetime Bitis "Baslangic + hizmet süresi"
+        decimal Ucret "randevu anındaki ücret"
+        int Durum "Bekliyor, Onaylandi, Reddedildi, Tamamlandi, IptalEdildi"
+        string MuayeneNotu "boş olabilir"
+        datetime OlusturmaTarihi
+    }
+```
+
+**İlişkiler**
+
+- Bir üyenin birden fazla evcil hayvanı olabilir; her hayvanın birden fazla aşı kaydı ve randevusu olabilir.
+- Veteriner ile Hizmet arasında çoka çok ilişki vardır ve `VeterinerHizmetleri` ara tablosuyla tutulur.
+- Her veterinerin haftalık müsaitlik saatleri `VeterinerMusaitlik` tablosundadır; randevular yalnızca bu aralıklarda alınabilir.
+- Randevusu bulunan bir veteriner veya hizmet silinemez (`Restrict`); hayvan silindiğinde aşı kayıtları ve randevuları da silinir (`Cascade`).
+- Randevudaki `Ucret` alanı, hizmet fiyatı sonradan değişse bile geçmiş kayıtların bozulmaması için randevu anındaki ücreti saklar.
+
+**İlişkiler**
+
+- Bir üyenin birden fazla evcil hayvanı olabilir; her hayvanın birden fazla aşı kaydı ve randevusu olabilir.
+- Veteriner ile Hizmet arasında çoka çok ilişki vardır ve `VeterinerHizmetleri` ara tablosuyla tutulur.
+- Her veterinerin haftalık müsaitlik saatleri `VeterinerMusaitlik` tablosundadır; randevular yalnızca bu aralıklarda alınabilir.
+- Randevusu bulunan bir veteriner veya hizmet silinemez (`Restrict`); hayvan silindiğinde aşı kayıtları ve randevuları da silinir (`Cascade`).
+- Randevudaki `Ucret` alanı, hizmet fiyatı sonradan değişse bile geçmiş kayıtların bozulmaması için randevu anındaki ücreti saklar.
+
 ### Ekran Görüntüleri
 
 ### REST API Uçları
 
 ### MCP Araçları
+
+````
+
+```bash
+
+```
+````
