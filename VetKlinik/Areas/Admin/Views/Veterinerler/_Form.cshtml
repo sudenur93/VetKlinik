@@ -1,0 +1,53 @@
+@model VeterinerFormModel
+@{
+    var hizmetler = (List<Hizmet>)ViewBag.Hizmetler;
+}
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+<div class="mb-3">
+    <label asp-for="AdSoyad" class="form-label"></label>
+    <input asp-for="AdSoyad" class="form-control" placeholder="Örn. Vet. Hekim Ayşe Demir" />
+    <span asp-validation-for="AdSoyad" class="text-danger"></span>
+</div>
+
+<div class="row">
+    <div class="col-sm-6 mb-3">
+        <label asp-for="UzmanlikAlani" class="form-label"></label>
+        <input asp-for="UzmanlikAlani" class="form-control" list="uzmanliklar" />
+        <datalist id="uzmanliklar">
+            <option value="Küçük Hayvan"></option>
+            <option value="Egzotik Hayvan"></option>
+            <option value="Cerrahi"></option>
+            <option value="Dermatoloji"></option>
+            <option value="Diş Sağlığı"></option>
+            <option value="Dahiliye"></option>
+        </datalist>
+        <span asp-validation-for="UzmanlikAlani" class="text-danger"></span>
+    </div>
+    <div class="col-sm-6 mb-3">
+        <label asp-for="Telefon" class="form-label"></label>
+        <input asp-for="Telefon" class="form-control" placeholder="05xx xxx xx xx" />
+        <span asp-validation-for="Telefon" class="text-danger"></span>
+    </div>
+</div>
+
+<fieldset class="mb-3">
+    <legend class="form-label fs-6">@Html.DisplayNameFor(m => m.SeciliHizmetIdleri)</legend>
+    @if (hizmetler.Count == 0)
+    {
+        <p class="text-muted">
+            Henüz hizmet tanımlı değil. Önce <a asp-controller="Hizmetler" asp-action="Create">hizmet ekleyin</a>.
+        </p>
+    }
+    @foreach (var hizmet in hizmetler)
+    {
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="SeciliHizmetIdleri" value="@hizmet.Id"
+                   id="hizmet-@hizmet.Id" checked="@Model.SeciliHizmetIdleri.Contains(hizmet.Id)" />
+            <label class="form-check-label" for="hizmet-@hizmet.Id">
+                @hizmet.Ad <span class="text-muted">(@hizmet.SureDakika dk)</span>
+            </label>
+        </div>
+    }
+</fieldset>

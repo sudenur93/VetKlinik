@@ -1,0 +1,68 @@
+@model IEnumerable<Veteriner>
+@{
+    ViewData["Title"] = "Veterinerler";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Veterinerler</h1>
+    <a asp-action="Create" class="btn btn-primary">+ Yeni Veteriner</a>
+</div>
+
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger">@hata</div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        Henüz veteriner eklenmedi. <a asp-action="Create">İlk veterineri ekleyin</a>.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Ad Soyad</th>
+                    <th>Uzmanlık</th>
+                    <th>Hizmetler</th>
+                    <th>Giriş E-postası</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var veteriner in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">
+                            @veteriner.AdSoyad
+                            @if (!string.IsNullOrEmpty(veteriner.Telefon))
+                            {
+                                <div class="small text-muted">@veteriner.Telefon</div>
+                            }
+                        </td>
+                        <td>@veteriner.UzmanlikAlani</td>
+                        <td>
+                            @foreach (var hizmet in veteriner.Hizmetler.OrderBy(h => h.Ad))
+                            {
+                                <span class="badge text-bg-light border me-1">@hizmet.Ad</span>
+                            }
+                        </td>
+                        <td class="small">@(veteriner.Kullanici?.Email ?? "—")</td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Edit" asp-route-id="@veteriner.Id"
+                               class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                            <a asp-action="Delete" asp-route-id="@veteriner.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
