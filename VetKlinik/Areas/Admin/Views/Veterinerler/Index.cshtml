@@ -56,6 +56,8 @@ else
                         </td>
                         <td class="small">@(veteriner.Kullanici?.Email ?? "—")</td>
                         <td class="text-end text-nowrap">
+                            <a asp-controller="Musaitlikler" asp-action="Index" asp-route-veterinerId="@veteriner.Id"
+                               class="btn btn-sm btn-outline-primary">Çalışma Saatleri</a>
                             <a asp-action="Edit" asp-route-id="@veteriner.Id"
                                class="btn btn-sm btn-outline-secondary">Düzenle</a>
                             <a asp-action="Delete" asp-route-id="@veteriner.Id" class="btn btn-sm btn-outline-danger">Sil</a>

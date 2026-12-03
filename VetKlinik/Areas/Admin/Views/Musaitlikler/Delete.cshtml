@@ -1,0 +1,18 @@
+@model VeterinerMusaitlik
+@{
+    ViewData["Title"] = "Çalışma Saatini Sil";
+}
+
+<h1 class="h3 mb-3">Çalışma Saatini Sil</h1>
+
+<div class="alert alert-warning">
+    <strong>@Model.Veteriner?.AdSoyad</strong> için
+    <strong>@Gunler.Ad(Model.Gun) @Model.Baslangic.ToString("HH\\:mm")–@Model.Bitis.ToString("HH\\:mm")</strong>
+    aralığını silmek istediğinize emin misiniz?
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Evet, Sil</button>
+    <a asp-action="Index" asp-route-veterinerId="@Model.VeterinerId" class="btn btn-link">Vazgeç</a>
+</form>

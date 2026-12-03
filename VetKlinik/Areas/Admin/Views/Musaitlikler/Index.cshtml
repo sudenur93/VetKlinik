@@ -1,0 +1,55 @@
+@model Veteriner
+@{
+    ViewData["Title"] = $"{Model.AdSoyad} - Çalışma Saatleri";
+    var kayitlar = Model.Musaitlikler
+        .OrderBy(m => Array.IndexOf(Gunler.HaftaSirasi, m.Gun))
+        .ThenBy(m => m.Baslangic)
+        .ToList();
+}
+
+<a asp-controller="Veterinerler" asp-action="Index" class="small">&larr; Veterinerler</a>
+
+<div class="d-flex justify-content-between align-items-center my-3">
+    <div>
+        <h1 class="h3 mb-0">Çalışma Saatleri</h1>
+        <div class="text-muted">@Model.AdSoyad · @Model.UzmanlikAlani</div>
+    </div>
+    <a asp-action="Create" asp-route-veterinerId="@Model.Id" class="btn btn-primary">+ Saat Ekle</a>
+</div>
+
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+
+@if (kayitlar.Count == 0)
+{
+    <div class="alert alert-info">
+        Bu veteriner için henüz çalışma saati tanımlanmadı. Çalışma saati olmayan veterinere randevu alınamaz.
+    </div>
+}
+else
+{
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>Gün</th>
+                <th>Saat Aralığı</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var m in kayitlar)
+            {
+                <tr>
+                    <td class="fw-semibold">@Gunler.Ad(m.Gun)</td>
+                    <td>@m.Baslangic.ToString("HH\\:mm") – @m.Bitis.ToString("HH\\:mm")</td>
+                    <td class="text-end text-nowrap">
+                        <a asp-action="Edit" asp-route-id="@m.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                        <a asp-action="Delete" asp-route-id="@m.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
