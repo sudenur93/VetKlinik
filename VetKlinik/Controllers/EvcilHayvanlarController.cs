@@ -26,8 +26,8 @@ public class EvcilHayvanlarController(ApplicationDbContext context) : Controller
     public async Task<IActionResult> Details(int id)
     {
         var hayvan = await Hayvanlarim()
-            .Include(h => h.AsiKayitlari)
-            .FirstOrDefaultAsync(h => h.Id == id);
+    .Include(h => h.AsiKayitlari)
+    .FirstOrDefaultAsync(h => h.Id == id);
         return hayvan is null ? NotFound() : View(hayvan);
     }
 
