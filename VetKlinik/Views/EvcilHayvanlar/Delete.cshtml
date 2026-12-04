@@ -1,0 +1,17 @@
+@model EvcilHayvan
+@{
+    ViewData["Title"] = $"{Model.Ad} - Sil";
+}
+
+<h1 class="h3 mb-3">Kaydı Sil</h1>
+
+<div class="alert alert-warning">
+    <strong>@Turler.Emoji(Model.Tur) @Model.Ad</strong> kaydını silmek istediğinize emin misiniz?
+    Aşı kayıtları ve randevuları da silinecek. Bu işlem geri alınamaz.
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Evet, Sil</button>
+    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-link">Vazgeç</a>
+</form>

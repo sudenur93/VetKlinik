@@ -30,6 +30,14 @@
                                 <a class="nav-link text-dark" asp-area="" asp-controller="Home"
                                    asp-action="Privacy">Gizlilik</a>
                             </li>
+                            @if (User.Identity?.IsAuthenticated == true && !User.IsInRole("Admin") &&
+                        !User.IsInRole("Veteriner"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-area="" asp-controller="EvcilHayvanlar"
+                                       asp-action="Index">Evcil Hayvanlarım</a>
+                                </li>
+                            }
                             @if (User.IsInRole("Admin"))
                             {
                                 <li class="nav-item">
