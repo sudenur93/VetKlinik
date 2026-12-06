@@ -1,13 +1,20 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using VetKlinik.Data;
 using VetKlinik.Models;
 
 namespace VetKlinik.Controllers;
 
-public class HomeController : Controller
+public class HomeController(ApplicationDbContext context) : Controller
 {
-    public IActionResult Index()
+    public async Task<IActionResult> Index()
     {
+        ViewBag.Hizmetler = await context.Hizmetler.OrderBy(h => h.Ad).ToListAsync();
+        ViewBag.Veterinerler = await context.Veterinerler
+            .Include(v => v.Hizmetler)
+            .OrderBy(v => v.AdSoyad)
+            .ToListAsync();
         return View();
     }
 

@@ -1,0 +1,78 @@
+@{
+    var hizmetler = (List<Hizmet>)ViewBag.Hizmetler;
+    var veterinerler = (List<Veteriner>)ViewBag.Veterinerler;
+}
+
+<section class="my-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 mb-0">🩺 Hizmetlerimiz</h2>
+        <a asp-controller="Randevular" asp-action="Create" class="btn btn-primary">Randevu Al</a>
+    </div>
+
+    @if (!hizmetler.Any())
+    {
+        <div class="alert alert-light border">Hizmet listemiz çok yakında burada olacak.</div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var h in hizmetler)
+            {
+                <div class="col-sm-6 col-lg-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body d-flex flex-column">
+                            <h3 class="h6 card-title">@h.Ad</h3>
+                            @if (!string.IsNullOrWhiteSpace(h.Aciklama))
+                            {
+                                <p class="card-text text-muted small flex-grow-1">@h.Aciklama</p>
+                            }
+                            <div class="d-flex justify-content-between align-items-center mt-auto pt-2">
+                                <span class="badge text-bg-light border">⏱ @h.SureDakika dk</span>
+                                <span class="fw-semibold">@h.Ucret.ToString("N0") ₺</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</section>
+
+<section class="my-5">
+    <h2 class="h4 mb-3">👩‍⚕️ Veteriner Hekimlerimiz</h2>
+
+    @if (!veterinerler.Any())
+    {
+        <div class="alert alert-light border">Hekim kadromuz çok yakında burada olacak.</div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var v in veterinerler)
+            {
+                <div class="col-sm-6 col-lg-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center gap-3 mb-2">
+                                <div class="fs-2">🐾</div>
+                                <div>
+                                    <h3 class="h6 mb-0">@v.AdSoyad</h3>
+                                    <div class="text-muted small">@v.UzmanlikAlani</div>
+                                </div>
+                            </div>
+                            @if (v.Hizmetler.Any())
+                            {
+                                <div class="d-flex flex-wrap gap-1">
+                                    @foreach (var h in v.Hizmetler.OrderBy(x => x.Ad))
+                                    {
+                                        <span class="badge text-bg-primary bg-opacity-75">@h.Ad</span>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</section>
