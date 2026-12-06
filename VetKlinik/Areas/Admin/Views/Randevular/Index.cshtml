@@ -1,0 +1,130 @@
+@model List<Randevu>
+@{
+    ViewData["Title"] = "Tüm Randevular";
+    var durum = (RandevuDurumu?)ViewBag.Durum;
+    var baslangic = (DateOnly?)ViewBag.Baslangic;
+    var bitis = (DateOnly?)ViewBag.Bitis;
+    var bugun = DateTime.Today;
+
+    var durumlar = new (RandevuDurumu Deger, string Metin)[]
+    {
+        (RandevuDurumu.Bekliyor, "Onay bekliyor"),
+        (RandevuDurumu.Onaylandi, "Onaylandı"),
+        (RandevuDurumu.Reddedildi, "Reddedildi"),
+        (RandevuDurumu.Tamamlandi, "Tamamlandı"),
+        (RandevuDurumu.IptalEdildi, "İptal edildi")
+    };
+
+    var bekleyen = Model.Count(r => r.Durum == RandevuDurumu.Bekliyor);
+    var bugunku = Model.Count(r => r.Baslangic.Date == bugun);
+    var gelir = Model.Where(r => r.Durum == RandevuDurumu.Tamamlandi).Sum(r => r.Ucret);
+}
+
+<h1 class="h3 mb-3">📋 Tüm Randevular</h1>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Listelenen</div>
+                <div class="fs-3 fw-semibold">@Model.Count</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Onay bekleyen</div>
+                <div class="fs-3 fw-semibold text-warning">@bekleyen</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Bugün</div>
+                <div class="fs-3 fw-semibold">@bugunku</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Tamamlanan gelir</div>
+                <div class="fs-3 fw-semibold text-success">@gelir.ToString("N0") ₺</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<form asp-action="Index" method="get" class="card card-body shadow-sm mb-4">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label small mb-1">Veteriner</label>
+            <select name="veterinerId" asp-items="(SelectList)ViewBag.Veterinerler" class="form-select">
+                <option value="">Tümü</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small mb-1">Durum</label>
+            <select name="durum" class="form-select">
+                <option value="">Tümü</option>
+                @foreach (var d in durumlar)
+                {
+                    <option value="@d.Deger" selected="@(durum == d.Deger)">@d.Metin</option>
+                }
+            </select>
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label small mb-1">Başlangıç</label>
+            <input type="date" name="baslangic" value="@baslangic?.ToString("yyyy-MM-dd")" class="form-control" />
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label small mb-1">Bitiş</label>
+            <input type="date" name="bitis" value="@bitis?.ToString("yyyy-MM-dd")" class="form-control" />
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-grow-1">Süz</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Temizle</a>
+        </div>
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-light border">Bu ölçütlere uyan randevu bulunamadı.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Tarih</th>
+                    <th>Hasta</th>
+                    <th>Sahibi</th>
+                    <th>Veteriner</th>
+                    <th>Hizmet</th>
+                    <th>Ücret</th>
+                    <th>Durum</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td class="text-nowrap">@r.Baslangic.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@Turler.Emoji(r.EvcilHayvan!.Tur) @r.EvcilHayvan.Ad</td>
+                        <td class="small">@r.EvcilHayvan.Sahip?.Email</td>
+                        <td>@r.Veteriner?.AdSoyad</td>
+                        <td>@r.Hizmet?.Ad</td>
+                        <td class="text-nowrap">@r.Ucret.ToString("0") ₺</td>
+                        <td>
+                            <partial name="_DurumRozeti" model="r.Durum" />
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
