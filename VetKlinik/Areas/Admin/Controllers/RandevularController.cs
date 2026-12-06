@@ -42,4 +42,25 @@ public class RandevularController(ApplicationDbContext context) : Controller
 
         return View(await sorgu.OrderByDescending(r => r.Baslangic).ToListAsync());
     }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> IptalEt(int id, string? donusUrl)
+    {
+        var randevu = await context.Randevular.FindAsync(id);
+        if (randevu is null) return NotFound();
+
+        if (randevu.Durum is not (RandevuDurumu.Bekliyor or RandevuDurumu.Onaylandi))
+            TempData["Hata"] = "Sadece bekleyen veya onaylanmış randevular iptal edilebilir.";
+        else if (randevu.Baslangic <= DateTime.Now)
+            TempData["Hata"] = "Saati geçmiş bir randevu iptal edilemez.";
+        else
+        {
+            randevu.Durum = RandevuDurumu.IptalEdildi;
+            await context.SaveChangesAsync();
+            TempData["Mesaj"] = "Randevu iptal edildi, saat tekrar müsait.";
+        }
+
+        return Url.IsLocalUrl(donusUrl) ? LocalRedirect(donusUrl!) : RedirectToAction(nameof(Index));
+    }
 }

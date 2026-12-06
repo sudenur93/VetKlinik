@@ -21,7 +21,14 @@
 }
 
 <h1 class="h3 mb-3">📋 Tüm Randevular</h1>
-
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger">@hata</div>
+}
 <div class="row g-3 mb-4">
     <div class="col-6 col-lg-3">
         <div class="card shadow-sm h-100">
@@ -107,6 +114,7 @@ else
                     <th>Hizmet</th>
                     <th>Ücret</th>
                     <th>Durum</th>
+                    <th></th>
                 </tr>
             </thead>
             <tbody>
@@ -121,6 +129,17 @@ else
                         <td class="text-nowrap">@r.Ucret.ToString("0") ₺</td>
                         <td>
                             <partial name="_DurumRozeti" model="r.Durum" />
+                        </td>
+                        <td class="text-end">
+                            @if (r.Durum is RandevuDurumu.Bekliyor or RandevuDurumu.Onaylandi && r.Baslangic > DateTime.Now)
+                            {
+                                <form asp-action="IptalEt" asp-route-id="@r.Id" method="post" class="d-inline"
+                                      onsubmit="return confirm('Bu randevu iptal edilsin mi?');">
+                                    <input type="hidden" name="donusUrl"
+                                           value="@(Context.Request.Path + Context.Request.QueryString)" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">İptal Et</button>
+                                </form>
+                            }
                         </td>
                     </tr>
                 }
