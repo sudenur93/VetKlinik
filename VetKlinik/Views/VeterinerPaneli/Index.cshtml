@@ -1,0 +1,64 @@
+@model IEnumerable<Randevu>
+@{
+    ViewData["Title"] = "Veteriner Paneli";
+    var gecmis = (bool)ViewBag.Gecmis;
+    var bekleyen = (int)ViewBag.BekleyenSayisi;
+}
+
+<h1 class="h3 mb-3">🩺 Veteriner Paneli</h1>
+
+@if (bekleyen > 0)
+{
+    <div class="alert alert-warning">Onayını bekleyen <strong>@bekleyen</strong> randevu var.</div>
+}
+
+<ul class="nav nav-tabs mb-3">
+    <li class="nav-item">
+        <a class="nav-link @(gecmis ? "" : "active")" asp-action="Index">Yaklaşan</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(gecmis ? "active" : "")" asp-action="Index" asp-route-gecmis="true">Geçmiş</a>
+    </li>
+</ul>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-light border">
+        @(gecmis ? "Geçmiş randevu bulunmuyor." : "Yaklaşan randevun yok. Yeni randevular burada görünecek.")
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Tarih</th>
+                    <th>Hasta</th>
+                    <th>Sahibi</th>
+                    <th>Hizmet</th>
+                    <th>Durum</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td class="text-nowrap">@r.Baslangic.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@Turler.Emoji(r.EvcilHayvan!.Tur) @r.EvcilHayvan.Ad <span
+                            class="text-muted small">(@r.EvcilHayvan.Tur)</span></td>
+                            <td class="small">@r.EvcilHayvan.Sahip?.Email</td>
+                            <td>@r.Hizmet?.Ad</td>
+                            <td>
+                                <partial name="_DurumRozeti" model="r.Durum" />
+                            </td>
+                            <td class="text-end">
+                                <a asp-action="Details" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary">Aç</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }

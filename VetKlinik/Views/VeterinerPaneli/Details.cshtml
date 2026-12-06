@@ -1,0 +1,94 @@
+@model Randevu
+@{
+    ViewData["Title"] = "Randevu Detayı";
+    var hayvan = Model.EvcilHayvan!;
+}
+
+<a asp-action="Index" class="small">&larr; Veteriner Paneli</a>
+
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success mt-3">@mesaj</div>
+}
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger mt-3">@hata</div>
+}
+
+<div class="card shadow-sm my-3">
+    <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between gap-2">
+            <div>
+                <h1 class="h4 mb-1">@Turler.Emoji(hayvan.Tur) @hayvan.Ad</h1>
+                <div class="text-muted">
+                    @hayvan.Tur@(string.IsNullOrEmpty(hayvan.Irk) ? "" : $" · {hayvan.Irk}") ·
+                    @Turler.YasMetni(hayvan.DogumTarihi) · @hayvan.Kilo kg
+                </div>
+                <div class="text-muted small">Sahibi: @hayvan.Sahip?.Email</div>
+            </div>
+            <div class="text-end">
+                <partial name="_DurumRozeti" model="Model.Durum" />
+                <div class="mt-1">@Model.Baslangic.ToString("dd.MM.yyyy HH:mm") – @Model.Bitis.ToString("HH:mm")</div>
+                <div class="text-muted small">@Model.Hizmet?.Ad · @Model.Ucret.ToString("0") ₺</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Model.Durum == RandevuDurumu.Bekliyor)
+{
+    <div class="d-flex gap-2 mb-4">
+        <form asp-action="Onayla" asp-route-id="@Model.Id" method="post">
+            <button type="submit" class="btn btn-success">Onayla</button>
+        </form>
+        <form asp-action="Reddet" asp-route-id="@Model.Id" method="post"
+              onsubmit="return confirm('Randevu reddedilsin mi?');">
+            <button type="submit" class="btn btn-outline-danger">Reddet</button>
+        </form>
+    </div>
+}
+else if (Model.Durum == RandevuDurumu.Onaylandi)
+{
+    @if (Model.Baslangic.Date <= DateTime.Today)
+    {
+        <form asp-action="Tamamla" asp-route-id="@Model.Id" method="post" class="mb-4">
+            <label for="muayeneNotu" class="form-label">Muayene Notu</label>
+            <textarea id="muayeneNotu" name="muayeneNotu" rows="4" maxlength="2000" class="form-control mb-2"
+                      placeholder="Bulgular, uygulanan tedavi, öneriler…"></textarea>
+            <button type="submit" class="btn btn-primary">Muayeneyi Tamamla</button>
+        </form>
+    }
+    else
+    {
+        <div class="alert alert-info">Randevu onaylandı. Muayene günü geldiğinde buradan not yazarak tamamlayabilirsin.</div>
+    }
+}
+else if (Model.Durum == RandevuDurumu.Tamamlandi)
+{
+    <h2 class="h6">Muayene Notu</h2>
+    <p class="border rounded p-3 bg-light" style="white-space: pre-line">@(Model.MuayeneNotu ?? "Not girilmedi.")</p>
+}
+
+<h2 class="h5 mt-4">💉 Aşı Geçmişi</h2>
+@if (!hayvan.AsiKayitlari.Any())
+{
+    <p class="text-muted">Aşı kaydı yok.</p>
+}
+else
+{
+    <ul class="list-group">
+        @foreach (var asi in hayvan.AsiKayitlari.OrderByDescending(a => a.YapildigiTarih))
+        {
+            <li class="list-group-item d-flex justify-content-between">
+                <span>@asi.AsiAdi</span>
+                <span class="text-muted small">
+                    @asi.YapildigiTarih.ToString("dd.MM.yyyy")
+                    @if (asi.SonrakiDozTarihi is { } sonraki)
+                    {
+                        <text> · sonraki: @sonraki.ToString("dd.MM.yyyy")</text>
+                    }
+                </span>
+            </li>
+        }
+    </ul>
+}
