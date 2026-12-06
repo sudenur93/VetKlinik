@@ -1,0 +1,129 @@
+@model RandevuFormModel
+@{
+    ViewData["Title"] = "Randevu Al";
+    var hayvanlar = (SelectList)ViewBag.Hayvanlar;
+}
+
+<h1 class="h3 mb-3">📅 Randevu Al</h1>
+
+@if (!hayvanlar.Any())
+{
+    <div class="alert alert-info">
+        Randevu alabilmek için önce bir evcil hayvan eklemelisin.
+        <a asp-controller="EvcilHayvanlar" asp-action="Create" class="alert-link">Yeni dost ekle</a>
+    </div>
+}
+else
+{
+    <div class="row">
+        <div class="col-lg-6">
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                <div class="mb-3">
+                    <label asp-for="EvcilHayvanId" class="form-label"></label>
+                    <select asp-for="EvcilHayvanId" asp-items="hayvanlar" class="form-select">
+                        <option value="">Seçin</option>
+                    </select>
+                    <span asp-validation-for="EvcilHayvanId" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="HizmetId" class="form-label"></label>
+                    <select asp-for="HizmetId" asp-items="(SelectList)ViewBag.Hizmetler" class="form-select">
+                        <option value="">Seçin</option>
+                    </select>
+                    <span asp-validation-for="HizmetId" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="VeterinerId" class="form-label"></label>
+                    <select asp-for="VeterinerId" class="form-select" data-secili="@Model.VeterinerId">
+                        <option value="">Önce hizmet seçin</option>
+                    </select>
+                    <span asp-validation-for="VeterinerId" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Tarih" class="form-label"></label>
+                    <input asp-for="Tarih" type="date" class="form-control"
+                           min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                    <span asp-validation-for="Tarih" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Saat" class="form-label"></label>
+                    <select asp-for="Saat" class="form-select" data-secili="@Model.Saat">
+                        <option value="">Önce veteriner ve tarih seçin</option>
+                    </select>
+                    <div id="saatBilgi" class="form-text"></div>
+                    <span asp-validation-for="Saat" class="text-danger"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Randevuyu Oluştur</button>
+                <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+            </form>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const veterinerUrl = '@Url.Action("Veterinerler")';
+        const saatUrl = '@Url.Action("MusaitSaatler")';
+        const hizmet = document.getElementById('HizmetId');
+        const veteriner = document.getElementById('VeterinerId');
+        const tarih = document.getElementById('Tarih');
+        const saat = document.getElementById('Saat');
+        const bilgi = document.getElementById('saatBilgi');
+
+        function doldur(select, ogeler, bosMetin, secili) {
+            select.innerHTML = '';
+            select.add(new Option(bosMetin, ''));
+            ogeler.forEach(o => select.add(new Option(o.text, o.value, false, String(o.value) === String(secili))));
+        }
+
+        async function veterinerleriGetir(secili) {
+            if (!hizmet || !hizmet.value) {
+                doldur(veteriner, [], 'Önce hizmet seçin', '');
+                return;
+            }
+            const cevap = await fetch(`${veterinerUrl}?hizmetId=${hizmet.value}`);
+            const liste = await cevap.json();
+            doldur(veteriner, liste.map(v => ({ value: v.id, text: v.ad })),
+                liste.length ? 'Veteriner seçin' : 'Bu hizmeti veren veteriner yok', secili);
+        }
+
+        async function saatleriGetir(secili) {
+            if (!hizmet.value || !veteriner.value || !tarih.value) {
+                doldur(saat, [], 'Önce veteriner ve tarih seçin', '');
+                bilgi.textContent = '';
+                return;
+            }
+            bilgi.textContent = 'Boş saatler yükleniyor…';
+            try {
+                const cevap = await fetch(`${saatUrl}?veterinerId=${veteriner.value}&hizmetId=${hizmet.value}&tarih=${tarih.value}`);
+                if (!cevap.ok) throw new Error();
+                const liste = await cevap.json();
+                doldur(saat, liste.map(s => ({ value: s, text: s })),
+                    liste.length ? 'Saat seçin' : 'Bu gün için boş saat yok', secili);
+                bilgi.textContent = liste.length
+                    ? `${liste.length} boş saat bulundu.`
+                    : 'Başka bir gün ya da veteriner deneyebilirsin.';
+            } catch {
+                bilgi.textContent = 'Saatler yüklenemedi, sayfayı yenileyip tekrar dene.';
+            }
+        }
+
+        if (hizmet) {
+            hizmet.addEventListener('change', async () => { await veterinerleriGetir(''); await saatleriGetir(''); });
+            veteriner.addEventListener('change', () => saatleriGetir(''));
+            tarih.addEventListener('change', () => saatleriGetir(''));
+            (async () => {
+                await veterinerleriGetir(veteriner.dataset.secili);
+                await saatleriGetir(saat.dataset.secili);
+            })();
+        }
+    </script>
+}

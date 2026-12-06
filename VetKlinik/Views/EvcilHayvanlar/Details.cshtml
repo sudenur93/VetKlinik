@@ -25,6 +25,8 @@
             </div>
         </div>
         <div class="text-nowrap">
+            <a asp-controller="Randevular" asp-action="Create" asp-route-hayvanId="@Model.Id"
+               class="btn btn-primary">Randevu Al</a>
             <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Düzenle</a>
             <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Sil</a>
         </div>

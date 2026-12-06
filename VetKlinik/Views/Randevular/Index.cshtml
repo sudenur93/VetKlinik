@@ -1,0 +1,58 @@
+@model IEnumerable<Randevu>
+@{
+    ViewData["Title"] = "Randevularım";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">📅 Randevularım</h1>
+    <a asp-action="Create" class="btn btn-primary">+ Randevu Al</a>
+</div>
+
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-light border">Henüz randevun yok. Dostunun kontrolü için hemen bir randevu alabilirsin.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Tarih</th>
+                    <th>Dostun</th>
+                    <th>Hizmet</th>
+                    <th>Veteriner</th>
+                    <th>Ücret</th>
+                    <th>Durum</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    var (metin, renk) = r.Durum switch
+                    {
+                        RandevuDurumu.Bekliyor => ("Onay bekliyor", "text-bg-warning"),
+                        RandevuDurumu.Onaylandi => ("Onaylandı", "text-bg-success"),
+                        RandevuDurumu.Reddedildi => ("Reddedildi", "text-bg-danger"),
+                        RandevuDurumu.Tamamlandi => ("Tamamlandı", "text-bg-secondary"),
+                        RandevuDurumu.IptalEdildi => ("İptal edildi", "text-bg-light border"),
+                        _ => (r.Durum.ToString(), "text-bg-light")
+                    };
+                    <tr>
+                        <td class="text-nowrap">@r.Baslangic.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@Turler.Emoji(r.EvcilHayvan!.Tur) @r.EvcilHayvan.Ad</td>
+                        <td>@r.Hizmet?.Ad</td>
+                        <td>@r.Veteriner?.AdSoyad</td>
+                        <td class="text-nowrap">@r.Ucret.ToString("0") ₺</td>
+                        <td><span class="badge @renk">@metin</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
