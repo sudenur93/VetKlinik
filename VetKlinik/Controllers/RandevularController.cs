@@ -85,6 +85,27 @@ public class RandevularController(ApplicationDbContext context, MusaitlikServisi
         TempData["Mesaj"] = $"{hayvan.Ad} için {baslangic:dd.MM.yyyy HH:mm} randevun oluşturuldu. Veteriner onayı bekleniyor.";
         return RedirectToAction(nameof(Index));
     }
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> IptalEt(int id)
+    {
+        var randevu = await context.Randevular
+            .FirstOrDefaultAsync(r => r.Id == id && r.EvcilHayvan!.SahipId == KullaniciId);
+        if (randevu is null) return NotFound();
+
+        if (randevu.Durum is not (RandevuDurumu.Bekliyor or RandevuDurumu.Onaylandi))
+            TempData["Hata"] = "Bu randevu artık iptal edilemez.";
+        else if (randevu.Baslangic <= DateTime.Now)
+            TempData["Hata"] = "Saati geçmiş bir randevu iptal edilemez.";
+        else
+        {
+            randevu.Durum = RandevuDurumu.IptalEdildi;
+            await context.SaveChangesAsync();
+            TempData["Mesaj"] = "Randevun iptal edildi.";
+        }
+
+        return RedirectToAction(nameof(Index));
+    }
 
     [HttpGet]
     public async Task<IActionResult> Veterinerler(int hizmetId)

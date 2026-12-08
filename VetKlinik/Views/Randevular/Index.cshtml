@@ -12,6 +12,10 @@
 {
     <div class="alert alert-success">@mesaj</div>
 }
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger">@hata</div>
+}
 
 @if (!Model.Any())
 {
@@ -29,6 +33,7 @@ else
                     <th>Veteriner</th>
                     <th>Ücret</th>
                     <th>Durum</th>
+                    <th></th>
                 </tr>
             </thead>
             <tbody>
@@ -43,6 +48,15 @@ else
                         <td class="text-nowrap">@r.Ucret.ToString("0") ₺</td>
                         <td>
                             <partial name="_DurumRozeti" model="r.Durum" />
+                        </td>
+                        <td class="text-end">
+                            @if (r.Durum is RandevuDurumu.Bekliyor or RandevuDurumu.Onaylandi && r.Baslangic > DateTime.Now)
+                            {
+                                <form asp-action="IptalEt" asp-route-id="@r.Id" method="post" class="d-inline"
+                                      onsubmit="return confirm('Bu randevuyu iptal etmek istediğine emin misin? Onaylamak için Tamam\'a bas.');"
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">İptal Et</button>
+                                </form>
+                            }
                         </td>
                     </tr>
                 }
