@@ -53,7 +53,7 @@ else
                             @if (r.Durum is RandevuDurumu.Bekliyor or RandevuDurumu.Onaylandi && r.Baslangic > DateTime.Now)
                             {
                                 <form asp-action="IptalEt" asp-route-id="@r.Id" method="post" class="d-inline"
-                                      onsubmit="return confirm('Bu randevuyu iptal etmek istediğine emin misin? Onaylamak için Tamam\'a bas.');"
+                                      onsubmit="return confirm('Bu randevuyu iptal etmek istediğine emin misin?');">
                                     <button type="submit" class="btn btn-sm btn-outline-danger">İptal Et</button>
                                 </form>
                             }
