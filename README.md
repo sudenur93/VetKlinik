@@ -160,6 +160,16 @@ erDiagram
 
 ### MCP Araçları
 
+## MCP sunucusu
+
+Klinik REST API'sini Model Context Protocol araçları olarak sunar (`VetKlinik.Mcp`).
+
+1. Web uygulamasını başlatın: `cd VetKlinik && dotnet run`
+2. Cursor'da `.vscode/mcp.json` içindeki `vetklinik` sunucusunu açın.
+3. Araçlar: `HizmetleriListele`, `VeterinerleriListele`, `VeterinerDetay`, `MusaitSaatler`.
+
+API adresi varsayılan `http://localhost:5140`. Farklı port için `VETKLINIK_API` ortam değişkenini kullanın.
+
 ````
 
 ```bash
