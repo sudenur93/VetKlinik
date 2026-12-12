@@ -54,3 +54,12 @@ public static class RandevuDurumuMetni
         _ => durum.ToString()
     };
 }
+public class GirisIstegi
+{
+    [Required(ErrorMessage = "E-posta zorunludur.")]
+    [EmailAddress]
+    public string Email { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Şifre zorunludur.")]
+    public string Sifre { get; set; } = string.Empty;
+}
