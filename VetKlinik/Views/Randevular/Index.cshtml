@@ -19,7 +19,12 @@
 
 @if (!Model.Any())
 {
-    <div class="alert alert-light border">Henüz randevun yok. Dostunun kontrolü için hemen bir randevu alabilirsin.</div>
+    <div class="text-center py-5">
+        <img src="~/img/kopek.svg" alt="" class="vk-illu-sm mb-3" />
+        <h2 class="h4">Henüz randevun yok</h2>
+        <p class="text-muted">Dostunun kontrolü için müsait bir saat seçebilirsin.</p>
+        <a asp-action="Create" class="btn btn-primary">Randevu Al</a>
+    </div>
 }
 else
 {
