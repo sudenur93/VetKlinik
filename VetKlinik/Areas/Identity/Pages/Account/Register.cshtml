@@ -1,0 +1,43 @@
+@page
+@model VetKlinik.Areas.Identity.Pages.Account.RegisterModel
+@{
+    ViewData["Title"] = "Kayıt ol";
+}
+
+<div class="row align-items-center g-4 py-3">
+    <div class="col-lg-6">
+        <h1 class="h3 mb-1">Yeni üye ol</h1>
+        <p class="text-muted mb-4">Dostunu kaydetmek ve randevu almak için e-posta ile hesap aç.</p>
+
+        <form id="registerForm" method="post" class="vk-hero p-4">
+            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+            <div class="mb-3">
+                <label asp-for="Input.Email" class="form-label"></label>
+                <input asp-for="Input.Email" class="form-control" autocomplete="username" />
+                <span asp-validation-for="Input.Email" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Input.Password" class="form-label"></label>
+                <input asp-for="Input.Password" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="Input.Password" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Input.ConfirmPassword" class="form-label"></label>
+                <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Kayıt ol</button>
+            <p class="text-center small mt-3 mb-0">
+                Hesabın var mı?
+                <a asp-page="./Login">Giriş yap</a>
+            </p>
+        </form>
+    </div>
+    <div class="col-lg-6 text-center d-none d-lg-block">
+        <img src="~/img/kedi.svg" alt="" class="vk-illu img-fluid" />
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
