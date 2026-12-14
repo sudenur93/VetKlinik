@@ -5,7 +5,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - VetKlinik</title>
-    <script type="importmap"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/VetKlinik.styles.css" asp-append-version="true" />
@@ -13,78 +16,87 @@
 
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Ana Sayfa" asp-action="Index">VetKlinik</a>
+        <nav class="navbar navbar-expand-md navbar-light vk-nav">
+            <div class="container">
+                <a class="navbar-brand vk-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span class="vk-logo" aria-hidden="true">🐾</span> VetKlinik
+                </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
-                        aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                        aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Menüyü aç">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+                <div class="navbar-collapse collapse d-md-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1 gap-md-1">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Ana
-                                Sayfa</a>
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">
+                                <i class="bi bi-house-heart"></i> Ana Sayfa
+                            </a>
+                        </li>
+                        @if (User.Identity?.IsAuthenticated == true
+                             && !User.IsInRole(VetKlinik.Data.SeedData.AdminRol)
+                             && !User.IsInRole(VetKlinik.Data.SeedData.VeterinerRol))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="EvcilHayvanlar" asp-action="Index">
+                                    <i class="bi bi-emoji-smile"></i> Evcil Hayvanlarım
+                                </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Home"
-                                   asp-action="Privacy">Gizlilik</a>
+                                <a class="nav-link" asp-area="" asp-controller="Randevular" asp-action="Index">
+                                    <i class="bi bi-calendar-heart"></i> Randevularım
+                                </a>
                             </li>
-                            @if (User.Identity?.IsAuthenticated == true && !User.IsInRole("Admin") &&
-                        !User.IsInRole("Veteriner"))
-                            {
-                                <li class="nav-item">
-                                    <a class="nav-link text-dark" asp-area="" asp-controller="EvcilHayvanlar"
-                                       asp-action="Index">Evcil Hayvanlarım</a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link" asp-area="" asp-controller="Randevular"
-                                       asp-action="Index">Randevularım</a>
-                                </li>
-                            }
-                            @if (User.IsInRole(VetKlinik.Data.SeedData.VeterinerRol))
-                            {
-                                <li class="nav-item">
-                                    <a class="nav-link" asp-area="" asp-controller="VeterinerPaneli"
-                                       asp-action="Index">Veteriner Paneli</a>
-                                </li>
-                            }
-                            @if (User.IsInRole("Admin"))
-                            {
-                                <li class="nav-item">
-                                    <a class="nav-link text-dark" asp-area="Admin" asp-controller="Hizmetler"
-                                       asp-action="Index">Hizmetler</a>
-                                    <a class="nav-link" asp-area="Admin" asp-controller="Randevular"
-                                       asp-action="Index">Randevular</a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link text-dark" asp-area="Admin" asp-controller="Veterinerler"
-                                       asp-action="Index">Veterinerler</a>
-                                </li>
-                            }
-
-
-                        </ul>
-                        <partial name="_LoginPartial" />
-                    </div>
+                        }
+                        @if (User.IsInRole(VetKlinik.Data.SeedData.VeterinerRol))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="VeterinerPaneli" asp-action="Index">
+                                    <i class="bi bi-heart-pulse"></i> Veteriner Paneli
+                                </a>
+                            </li>
+                        }
+                        @if (User.IsInRole(VetKlinik.Data.SeedData.AdminRol))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="Admin" asp-controller="Hizmetler" asp-action="Index">
+                                    <i class="bi bi-clipboard2-pulse"></i> Hizmetler
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="Admin" asp-controller="Veterinerler" asp-action="Index">
+                                    <i class="bi bi-person-badge"></i> Veterinerler
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="Admin" asp-controller="Randevular" asp-action="Index">
+                                    <i class="bi bi-calendar2-check"></i> Randevular
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                    <partial name="_LoginPartial" />
                 </div>
-            </nav>
-        </header>
-        <div class="container">
-            <main role="main" class="pb-3">
-                @RenderBody()
-            </main>
-        </div>
-
-        <footer class="border-top footer text-muted">
-            <div class="container">
-                &copy; 2026 - VetKlinik - <a asp-area="" asp-controller="Ana Sayfa" asp-action="Privacy">Privacy</a>
             </div>
-        </footer>
-        <script src="~/lib/jquery/dist/jquery.min.js"></script>
-        <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-        <script src="~/js/site.js" asp-append-version="true"></script>
-        @await RenderSectionAsync("Scripts", required: false)
-    </body>
+        </nav>
+    </header>
+
+    <div class="container vk-main">
+        <main role="main" class="pb-4">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="vk-footer">
+        <div class="container text-center">
+            <span aria-hidden="true">🐱 🐶 🐰 🐦</span>
+            <div class="small mt-1">&copy; 2026 VetKlinik · Evcil dostların için randevu ve aşı takibi</div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
 
 </html>

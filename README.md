@@ -208,3 +208,7 @@ erDiagram
 ## Ekran görüntüleri
 
 Teslim dosyasına ana sayfa, randevu alma, Randevularım, veteriner paneli ve admin randevu listesi görsellerini ekleyin.
+
+## Görseller
+
+Ana sayfa ve boş durum illüstrasyonları [unDraw](https://undraw.co) kaynağındandır.

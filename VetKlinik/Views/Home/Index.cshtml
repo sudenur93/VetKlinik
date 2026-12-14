@@ -1,10 +1,23 @@
-@{
+﻿@{
     ViewData["Title"] = "Ana Sayfa";
 }
 
-<div class="text-center">
-    <h1 class="display-4">VetKlinik'e Hoş Geldiniz</h1>
-    <p>Evcil dostlarınız için kolay randevu, aşı takibi ve muayene geçmişi tek yerde.</p>
-</div>
+<section class="vk-hero mb-4">
+    <div class="row align-items-center g-4">
+        <div class="col-md-6 text-center text-md-start">
+            <p class="vk-kicker mb-2">Evcil dostların için</p>
+            <h1 class="display-5 mb-3">Sakin bir klinik, net randevu</h1>
+            <p class="lead text-muted mb-4">
+                Hekim müsaitliğine göre saat seç, aşıları takip et, muayene notunu kaydet.
+            </p>
+            <a class="btn btn-primary btn-lg" asp-controller="Randevular" asp-action="Create">
+                <i class="bi bi-calendar-heart"></i> Randevu Al
+            </a>
+        </div>
+        <div class="col-md-6 text-center">
+            <img src="~/img/kahraman.svg" alt="Hoş geldiniz kedileri" class="vk-illu img-fluid" />
+        </div>
+    </div>
+</section>
 
 <partial name="_Vitrin" />

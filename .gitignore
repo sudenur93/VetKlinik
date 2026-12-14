@@ -483,4 +483,4 @@ $RECYCLE.BIN/
 
 *.db
 *.db-shm
-*.db-wal
+*.db-wal.DS_Store

@@ -4,11 +4,13 @@
 }
 
 <section class="my-5">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="h4 mb-0">🩺 Hizmetlerimiz</h2>
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div class="d-flex align-items-center gap-3">
+            <img src="~/img/kedi.svg" alt="" class="vk-illu-sm" />
+            <h2 class="h4 mb-0">Hizmetlerimiz</h2>
+        </div>
         <a asp-controller="Randevular" asp-action="Create" class="btn btn-primary">Randevu Al</a>
     </div>
-
     @if (!hizmetler.Any())
     {
         <div class="alert alert-light border">Hizmet listemiz çok yakında burada olacak.</div>
@@ -39,7 +41,10 @@
 </section>
 
 <section class="my-5">
-    <h2 class="h4 mb-3">👩‍⚕️ Veteriner Hekimlerimiz</h2>
+    <div class="d-flex align-items-center gap-3 mb-3">
+        <img src="~/img/bakim.svg" alt="" class="vk-illu-sm" />
+        <h2 class="h4 mb-0">Veteriner hekimlerimiz</h2>
+    </div>
 
     @if (!veterinerler.Any())
     {
