@@ -1,0 +1,12 @@
+{
+  "servers": {
+    "vetklinik": {
+      "type": "stdio",
+      "command": "dotnet",
+      "args": ["run", "--project", "${workspaceFolder}/VetKlinik.Mcp/VetKlinik.Mcp.csproj"],
+      "env": {
+        "VETKLINIK_API": "http://localhost:5140"
+      }
+    }
+  }
+}
