@@ -1,46 +1,79 @@
 # VetKlinik – Veteriner Kliniği Randevu ve Hasta Takip Sistemi
 
-|            | Öğrenci 1              | Öğrenci 2              |
-| ---------- | ---------------------- | ---------------------- |
-| Öğrenci No | B241200068             | B241200061             |
-| Ad Soyad   | Sude Nur Yurt          | İbrahim Can Güleç      |
-| Ders Grubu | Bilişim Sistemleri Müh | Bilişim Sistemleri Müh |
+| | Öğrenci 1 | Öğrenci 2 |
+| --- | --- | --- |
+| Öğrenci No | B241200068 | B241200061 |
+| Ad Soyad | Sude Nur Yurt | İbrahim Can Güleç |
+| Ders Grubu | (hocanın grubu) | (hocanın grubu) |
 
 **GitHub:** https://github.com/sudenur93/VetKlinik
 
-## Proje hakkında
+---
+
+## 1. Özet
 
 Sakarya Üniversitesi Web Programlama dersi 2026-2027 Güz dönemi proje ödevidir.
 
-VetKlinik, veteriner kliniğinin hizmetlerini, hekim müsaitliğini, evcil hayvan ve aşı kayıtlarını ve randevuları yöneten bir ASP.NET Core MVC uygulamasıdır. Randevu saati hekimin çalışma aralığı, hizmet süresi ve mevcut randevulara bakılarak hesaplanır. İptal veya red edilen saatler tekrar açılır.
+VetKlinik, bir veteriner kliniğinin hizmetlerini, hekim müsaitliğini, evcil hayvan ve aşı kayıtlarını ve randevuları yöneten bir ASP.NET Core MVC uygulamasıdır. Randevu saati; hekimin haftalık çalışma aralığı, hizmet süresi ve mevcut randevulara bakılarak hesaplanır. İptal veya red edilen saatler yeniden açılır.
 
-Uygulama bir REST API ve bir MCP (Model Context Protocol) sunucusu da içerir.
+Uygulama bir REST API ve bir MCP (Model Context Protocol) sunucusu da içerir. Böylece tarayıcı dışındaki bir asistan, aynı iş kurallarıyla hizmet / veteriner / boş saat ve (giriş sonrası) randevu işlemlerini yapabilir.
 
-## Özellikler
+## 2. Gereksinim karşılama
 
-- Hizmet tanımlama (süre ve ücret)
-- Veteriner, uzmanlık, verdiği hizmetler ve haftalık müsaitlik
-- Üyelik ve evcil hayvan CRUD (yalnızca sahibi)
-- Aşı kayıtları, gecikme / yaklaşıyor etiketleri
-- Çakışma kontrollü randevu; üye iptali; veteriner onay / red / tamamlama; admin listesi ve iptal
-- Muayene notu
-- Roller: Admin, Veteriner, Üye
-- REST API (LINQ, DTO, 401 / 404 / 409)
-- MCP sunucusu (`VetKlinik.Mcp`)
+| Ödev maddesi | Nerede |
+| --- | --- |
+| ASP.NET Core MVC, .NET 10 | `VetKlinik/` |
+| EF Core Code First, SQLite | `Data/`, `Migrations/` |
+| Identity, roller | Admin, Veteriner, Üye |
+| Evcil hayvan CRUD + sahiplik | `EvcilHayvanlarController` — başkasının kaydı 404 |
+| Aşı takibi | Hayvan detayı, gecikti / yaklaşıyor |
+| Randevu, çakışma, onay | `MusaitlikServisi`, üye / veteriner / admin |
+| REST API + LINQ | `/api/hizmetler`, `/api/veterinerler`, `/api/musaitlik`, `/api/randevular` |
+| MCP | `VetKlinik.Mcp` + `.vscode/mcp.json` |
 
-## Teknolojiler
+## 3. Roller
 
-| Alan       | Teknoloji                                     |
-| ---------- | --------------------------------------------- |
-| Çatı       | ASP.NET Core MVC (.NET 10 LTS), C#            |
-| Veritabanı | SQLite, EF Core (Code First, Migration), LINQ |
-| Kimlik     | ASP.NET Core Identity                         |
-| Yapay zekâ | ModelContextProtocol (C# SDK, stdio)          |
-| Ön yüz     | Bootstrap 5, HTML5, CSS, JavaScript           |
+| Rol | Ne yapar |
+| --- | --- |
+| **Admin** | Hizmet, veteriner (hesap), müsaitlik, tüm randevular (filtre, iptal) |
+| **Veteriner** | Kendi randevularını onaylar / reddeder / muayene notuyla tamamlar |
+| **Üye** | Hayvan ve aşı, randevu alma ve iptal |
 
-## Kurulum
+Demo hesaplar (şifre `sau`):
 
-Gereksinim: [.NET 10 SDK](https://dotnet.microsoft.com/download)
+| Rol | E-posta |
+| --- | --- |
+| Admin | b241200068@sakarya.edu.tr |
+| Veteriner | ayse.yilmaz@vetklinik.local |
+| Veteriner | mehmet.kaya@vetklinik.local |
+
+Üye siteden kayıt olur (en az 3 karakter şifre). Yeni kayıt **Üye** rolüne yazılır.
+
+## 4. Randevu kuralı (sözlüde anlatılacak)
+
+`Services/MusaitlikServisi.cs`:
+
+1. Veteriner o hizmeti veriyor mu?
+2. Seçilen gün için `VeterinerMusaitlik` aralıkları 15 dakikalık adımlarla taranır.
+3. Aday saat + hizmet süresi çalışma bitişini aşmamalıdır.
+4. Geçmiş saatler elenir.
+5. Durumu **İptalEdildi** veya **Reddedildi** olmayan randevularla çakışan adaylar elenir.
+6. Kayıt öncesi `SaatUygunMu` aynı hesabı tekrar çalıştırır (çift rezervasyon yok).
+
+Randevu anındaki ücret `Randevu.Ucret` alanına kopyalanır; hizmet fiyatı sonradan değişse bile eski kayıt bozulmaz.
+
+## 5. Teknolojiler
+
+| Alan | Teknoloji |
+| --- | --- |
+| Çatı | ASP.NET Core MVC (.NET 10 LTS), C# |
+| Veri | SQLite, EF Core (Code First, Migration), LINQ |
+| Kimlik | ASP.NET Core Identity |
+| API | JSON, DTO; 401 / 404 / 409 |
+| MCP | `ModelContextProtocol` (stdio) |
+| Ön yüz | Bootstrap 5, Bootstrap Icons, Nunito, unDraw |
+
+## 6. Kurulum
 
 ```bash
 git clone https://github.com/sudenur93/VetKlinik.git
@@ -48,73 +81,52 @@ cd VetKlinik/VetKlinik
 dotnet run
 ```
 
-İlk çalışmada migration ve seed çalışır. `app.db` git'e eklenmez.
+Tarayıcı: `http://localhost:5140` (port `dotnet run` çıktısında farklı olabilir).
 
-Tarayıcı: `http://localhost:5140` (port farklıysa `dotnet run` çıktısındaki adresi kullanın).
+İlk çalışmada `Migrate` ve seed çalışır: hizmetler, iki hekim, Pzt–Cuma 09:00–12:00 ve 13:00–17:00. `app.db` git'e eklenmez.
 
-### Demo hesaplar
-
-Şifrelerin hepsi: `sau`
-
-| Rol       | E-posta                     |
-| --------- | --------------------------- |
-| Admin     | b241200068@sakarya.edu.tr   |
-| Veteriner | ayse.yilmaz@vetklinik.local |
-| Veteriner | mehmet.kaya@vetklinik.local |
-
-Üye için siteden Kayıt Ol. Şifre en az 3 karakter.
-
-Seed: Genel Muayene, Aşı Uygulaması, Tırnak ve Tüy Bakımı, Diş Bakımı; iki hekim; Pazartesi–Cuma 09:00–12:00 ve 13:00–17:00.
-
-## REST API
+## 7. REST API
 
 Giriş gerektirmez:
 
-| Metot | Adres                                                      |
-| ----- | ---------------------------------------------------------- |
-| GET   | `/api/hizmetler`                                           |
-| GET   | `/api/hizmetler/{id}`                                      |
-| GET   | `/api/veterinerler`                                        |
-| GET   | `/api/veterinerler/{id}`                                   |
-| GET   | `/api/musaitlik?veterinerId=1&hizmetId=1&tarih=2026-12-14` |
+| Metot | Adres |
+| --- | --- |
+| GET | `/api/hizmetler` |
+| GET | `/api/hizmetler/{id}` |
+| GET | `/api/veterinerler` |
+| GET | `/api/veterinerler/{id}` |
+| GET | `/api/musaitlik?veterinerId=1&hizmetId=1&tarih=2026-12-21` |
 
-İsteğe bağlı sorgular: `ara`, `enFazlaUcret`, `hizmetId`, `uzmanlik`.
+Üye (önce `POST /api/giris` — gövde `email`, `sifre`):
 
-Üye (önce giriş):
+| Metot | Adres |
+| --- | --- |
+| GET | `/api/randevular` |
+| POST | `/api/randevular` |
+| DELETE | `/api/randevular/{id}` |
 
-| Metot  | Adres                  | Gövde                                                                                |
-| ------ | ---------------------- | ------------------------------------------------------------------------------------ |
-| POST   | `/api/giris`           | `{"email":"...","sifre":"sau"}`                                                      |
-| POST   | `/api/cikis`           |                                                                                      |
-| GET    | `/api/randevular`      |                                                                                      |
-| GET    | `/api/randevular/{id}` |                                                                                      |
-| POST   | `/api/randevular`      | `{"evcilHayvanId":1,"hizmetId":1,"veterinerId":1,"baslangic":"2026-12-14T11:00:00"}` |
-| DELETE | `/api/randevular/{id}` |                                                                                      |
+Girişsiz korumalı adres **401**. Dolu veya geçmiş saat **409**. Başkasının hayvanı veya randevusu **404**.
 
-Girişsiz korumalı adres **401**. Dolu veya geçmiş saat **409**. Başkasının kaydı **404**.
+## 8. MCP
 
-## MCP
+Proje: `VetKlinik.Mcp`. Web açıkken Cursor `.vscode/mcp.json` içindeki `vetklinik` sunucusu.
 
-Proje: `VetKlinik.Mcp`. Web uygulaması açıkken Cursor içinde `.vscode/mcp.json` dosyasındaki `vetklinik` sunucusunu başlatın.
+`VETKLINIK_API` varsayılan `http://localhost:5140`.
 
-Ortam değişkeni: `VETKLINIK_API` (varsayılan `http://localhost:5140`).
+| Araç | İş |
+| --- | --- |
+| HizmetleriListele | Hizmet listesi |
+| VeterinerleriListele | Hekim listesi |
+| VeterinerDetay | Hizmet ve çalışma saatleri |
+| MusaitSaatler | Boş `HH:mm` |
+| GirisYap | Üye e-posta / şifre |
+| Randevularim | Randevu listesi |
+| RandevuOlustur | Yeni randevu |
+| RandevuIptalEt | İptal |
 
-| Araç                 | Açıklama                      |
-| -------------------- | ----------------------------- |
-| HizmetleriListele    | Hizmet listesi                |
-| VeterinerleriListele | Hekim listesi                 |
-| VeterinerDetay       | Hizmetler ve çalışma saatleri |
-| MusaitSaatler        | Boş saatler (`HH:mm`)         |
-| GirisYap             | Üye e-posta ve şifre          |
-| Randevularim         | Giriş yapanın randevuları     |
-| RandevuOlustur       | Yeni randevu                  |
-| RandevuIptalEt       | Randevu iptali                |
+## 9. Veritabanı modeli
 
-## Veritabanı modeli
-
-## Veritabanı modeli
-
-Veritabanı Entity Framework Core Code First ile C# modellerinden üretilir. Kullanıcı ve rol tabloları ASP.NET Core Identity’den gelir.
+EF Core Code First. Kullanıcı ve rol tabloları Identity’dendir.
 
 ```mermaid
 erDiagram
@@ -184,31 +196,25 @@ erDiagram
     }
 ```
 
-**Alan notları**
-
-- `EvcilHayvan.Irk`, `FotografYolu`, `Hizmet.Aciklama`, `Veteriner.Telefon`, `Veteriner.KullaniciId`, `AsiKaydi.SonrakiDozTarihi`, `Randevu.MuayeneNotu` boş olabilir.
-- `VeterinerMusaitlik.Gun`: 0 Pazar … 6 Cumartesi (`DayOfWeek`).
-- `Randevu.Bitis` = `Baslangic` + hizmet süresi.
+- `Gun`: 0 Pazar … 6 Cumartesi.
 - `Randevu.Durum`: Bekliyor, Onaylandi, Reddedildi, Tamamlandi, IptalEdildi.
-- `Randevu.Ucret` randevu anındaki hizmet ücretidir; fiyat sonradan değişse bile eski kayıt bozulmaz.
+- `Randevu.Bitis` = başlangıç + hizmet süresi.
+- Veteriner–hizmet çoka çok (ara tablo).
+- Randevusu olan veteriner veya hizmet silinemez (`Restrict`). Hayvan silinince aşı ve randevu silinir (`Cascade`).
+- Boş olabilir: ırk, fotoğraf, hizmet açıklaması, telefon, sonraki doz, muayene notu.
 
-**İlişkiler**
+## 10. İş bölümü (özet)
 
-- Bir üyenin birden fazla evcil hayvanı olabilir; her hayvanın birden fazla aşı kaydı ve randevusu olabilir.
-- Veteriner ile Hizmet çoka çoktur; ara tabloyu EF Core üretir.
-- Her veterinerin haftalık saatleri `VeterinerMusaitlik` tablosundadır
-  İlişkiler:
+| Sude Nur Yurt | İbrahim Can Güleç |
+| --- | --- |
+| Seed, aşı, veteriner paneli, admin randevu, MCP iskeleti, tema iskeleti | Evcil hayvan CRUD, randevu alma / iptal, REST randevu API, MCP randevu araçları, unDraw, giriş-kayıt Türkçe |
 
-- Bir üyenin birden fazla evcil hayvanı olabilir.
-- Veteriner ve hizmet çoka çok bağlıdır.
-- Randevu yalnızca müsaitlik aralığında ve çakışmayan saatte alınır.
-- Randevusu olan veteriner veya hizmet silinemez. Hayvan silinince aşı ve randevular silinir.
-- `Randevu.Ucret` alanı, hizmet fiyatı değişse bile randevu anındaki ücreti saklar.
+Ayrıntılı commit geçmişi GitHub’dadır.
 
-## Ekran görüntüleri
+## 11. Ekran görüntüleri
 
-Teslim dosyasına ana sayfa, randevu alma, Randevularım, veteriner paneli ve admin randevu listesi görsellerini ekleyin.
+Teslim zip’ine veya `docs/` klasörüne ekleyin: ana sayfa, randevu alma (boş saat listesi), Randevularım, veteriner paneli, admin randevu listesi, `/api/hizmetler` JSON.
 
-## Görseller
+## 12. Görseller
 
-Ana sayfa ve boş durum illüstrasyonları [unDraw](https://undraw.co) kaynağındandır.
+İllüstrasyonlar [unDraw](https://undraw.co) kaynağındandır.
