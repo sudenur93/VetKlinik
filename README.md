@@ -212,8 +212,30 @@ erDiagram
 Ayrıntılı commit geçmişi GitHub’dadır.
 
 ## 11. Ekran görüntüleri
+### Ana sayfa
 
-Teslim zip’ine veya `docs/` klasörüne ekleyin: ana sayfa, randevu alma (boş saat listesi), Randevularım, veteriner paneli, admin randevu listesi, `/api/hizmetler` JSON.
+![Ana sayfa](docs/ana-sayfa.png)
+
+### Randevu alma
+
+![Randevu al](docs/randevual.png)
+
+### Randevularım
+
+![Randevularım](docs/randevularim.png)
+
+### Veteriner paneli
+
+![Veteriner paneli](docs/veteriner-paneli.png)
+
+### Admin randevu listesi
+
+![Admin randevular](docs/admin-randevular.png)
+
+### REST API (`GET /api/hizmetler`)
+
+![Hizmet API](docs/api-hizmetler.png)
+
 
 ## 12. Görseller
 
